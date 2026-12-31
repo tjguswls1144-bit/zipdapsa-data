@@ -1,15 +1,25 @@
 name: 매일 자료
-# 매일 새벽 5시 20분(한국)에 실거래를 다시 받아 homes.dat 를 만든다.
+# 매일 새벽 5시 20분(한국)에 실거래를 다시 받아 homes.dat 를 만든다. 실패하면 3시간마다 세 번까지 다시 하고, 오늘 것이 있으면 건너뛴다.
 on:
-  schedule: [{ cron: '20 20 * * *' }]
+  schedule: [{ cron: '20 20,23,2,5 * * *' }]
   workflow_dispatch:
   push:
     branches: [main]
     paths: ['tools/fetch_data.sh', 'tools/build_data.py', '.github/workflows/data.yml']
 permissions: { contents: write }
-concurrency: { group: data }
+concurrency: { group: data, cancel-in-progress: true }
 jobs:
+  need:
+    runs-on: ubuntu-latest
+    outputs: { go: '${{ steps.c.outputs.go }}' }
+    steps:
+      - uses: actions/checkout@v5
+      - id: c
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && grep -q "\"made\": $(TZ=Asia/Seoul date +%Y%m%d)" latest.json 2>/dev/null; then echo "오늘 자료가 이미 있음"; else echo go=yes >> "$GITHUB_OUTPUT"; fi
   data:
+    needs: need
+    if: needs.need.outputs.go == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

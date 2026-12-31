@@ -9,7 +9,7 @@ session() { curl -s -m 60 -c rt.txt -A "$U" "https://rt.molit.go.kr/pt/xls/xls.d
 one() {
   local n
   for n in 1 2 3; do
-    curl -s -m 240 --keepalive-time 10 -b rt.txt -A "$U" -e "https://rt.molit.go.kr/pt/xls/xls.do" "https://rt.molit.go.kr/pt/xls/ptXlsCSVDown.do" -o "$5.part" \
+    curl -s --connect-timeout 20 -m 100 --keepalive-time 10 -b rt.txt -A "$U" -e "https://rt.molit.go.kr/pt/xls/xls.do" "https://rt.molit.go.kr/pt/xls/ptXlsCSVDown.do" -o "$5.part" \
       --data-urlencode "sidoNm=전체" --data-urlencode "sggNm=전체" --data-urlencode "emdNm=전체" --data-urlencode "hsmpNm=전체" --data-urlencode "areaNm=전체" \
       -d "srhThingNo=$1&srhDelngSecd=$2&srhAddrGbn=1&srhLfstsSecd=1&mobileAt=&loadNm=&srhFromDt=$3&srhToDt=$4&srhNewRonSecd=&srhSidoCd=&srhSggCd=&srhEmdCd=&srhRoadNm=&srhLoadCd=&srhHsmpCd=&srhArea=&srhLrArea=&srhFromAmount=&srhToAmount=" \
       && head -c 6000 "$5.part" | grep -aq '^"NO","' && { mv "$5.part" "$5"; echo "$5 $(stat -c%s "$5")"; sleep 3; return 0; }
