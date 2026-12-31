@@ -36,7 +36,9 @@ jobs:
       - run: |
           export TZ=Asia/Seoul
           pip -q install numpy scipy
-          bash tools/fetch_data.sh dl "$(date -d "$(date +%Y-%m-01) -1 month" +%F)" "$(date -d "$(date +%Y-%m-01) -1 day" +%F)" "$(date +%Y-%m-01)" "$(date +%F)"
+          # 최근 3개월: 지지난달, 지난달, 이번 달. 한 번에 한 달씩만 받을 수 있다.
+          m=$(date +%Y-%m-01); d() { date -d "$m $1" +%F; }
+          bash tools/fetch_data.sh dl "$(d '-2 month')" "$(d '-1 month -1 day')" "$(d '-1 month')" "$(d '-1 day')" "$m" "$(date +%F)"
           mkdir out && python tools/build_data.py dl out/homes.dat && cat out/latest.json
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
